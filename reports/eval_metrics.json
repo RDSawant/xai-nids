@@ -1,0 +1,127 @@
+{
+  "feature_count": 39,
+  "features": [
+    "L4_DST_PORT",
+    "PROTOCOL",
+    "L7_PROTO",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "TCP_FLAGS",
+    "CLIENT_TCP_FLAGS",
+    "SERVER_TCP_FLAGS",
+    "FLOW_DURATION_MILLISECONDS",
+    "DURATION_IN",
+    "DURATION_OUT",
+    "MIN_TTL",
+    "MAX_TTL",
+    "LONGEST_FLOW_PKT",
+    "SHORTEST_FLOW_PKT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "SRC_TO_DST_SECOND_BYTES",
+    "DST_TO_SRC_SECOND_BYTES",
+    "RETRANSMITTED_IN_BYTES",
+    "RETRANSMITTED_IN_PKTS",
+    "RETRANSMITTED_OUT_BYTES",
+    "RETRANSMITTED_OUT_PKTS",
+    "SRC_TO_DST_AVG_THROUGHPUT",
+    "DST_TO_SRC_AVG_THROUGHPUT",
+    "NUM_PKTS_UP_TO_128_BYTES",
+    "NUM_PKTS_128_TO_256_BYTES",
+    "NUM_PKTS_256_TO_512_BYTES",
+    "NUM_PKTS_512_TO_1024_BYTES",
+    "NUM_PKTS_1024_TO_1514_BYTES",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "ICMP_TYPE",
+    "ICMP_IPV4_TYPE",
+    "DNS_QUERY_TYPE",
+    "DNS_TTL_ANSWER",
+    "FTP_COMMAND_RET_CODE"
+  ],
+  "known_test": {
+    "pr_auc": 0.9708,
+    "precision": 0.8474,
+    "recall": 0.9988,
+    "f1": 0.9169,
+    "fpr": 0.00934,
+    "confusion_matrix": {
+      "tn": 162712,
+      "fp": 1534,
+      "fn": 10,
+      "tp": 8520
+    }
+  },
+  "per_family_known_test": [
+    {
+      "attack_family": "Analysis",
+      "test_samples": 152,
+      "flagged_as_attack": 152,
+      "metric": "Recall (Caught)",
+      "rate": 1.0
+    },
+    {
+      "attack_family": "Benign",
+      "test_samples": 164246,
+      "flagged_as_attack": 1534,
+      "metric": "True Negative Rate",
+      "rate": 0.9907
+    },
+    {
+      "attack_family": "DoS",
+      "test_samples": 770,
+      "flagged_as_attack": 770,
+      "metric": "Recall (Caught)",
+      "rate": 1.0
+    },
+    {
+      "attack_family": "Exploits",
+      "test_samples": 4746,
+      "flagged_as_attack": 4745,
+      "metric": "Recall (Caught)",
+      "rate": 0.9998
+    },
+    {
+      "attack_family": "Fuzzers",
+      "test_samples": 1481,
+      "flagged_as_attack": 1472,
+      "metric": "Recall (Caught)",
+      "rate": 0.9939
+    },
+    {
+      "attack_family": "Generic",
+      "test_samples": 853,
+      "flagged_as_attack": 853,
+      "metric": "Recall (Caught)",
+      "rate": 1.0
+    },
+    {
+      "attack_family": "Reconnaissance",
+      "test_samples": 229,
+      "flagged_as_attack": 229,
+      "metric": "Recall (Caught)",
+      "rate": 1.0
+    },
+    {
+      "attack_family": "Shellcode",
+      "test_samples": 285,
+      "flagged_as_attack": 285,
+      "metric": "Recall (Caught)",
+      "rate": 1.0
+    },
+    {
+      "attack_family": "Worms",
+      "test_samples": 14,
+      "flagged_as_attack": 14,
+      "metric": "Recall (Caught)",
+      "rate": 1.0
+    }
+  ],
+  "zeroday_backdoor": {
+    "caught": 717,
+    "total": 717,
+    "recall": 1.0
+  }
+}
