@@ -1,0 +1,35 @@
+{
+  "ablated_columns": [
+    "MIN_TTL",
+    "MAX_TTL",
+    "DNS_TTL_ANSWER"
+  ],
+  "with_ttl": {
+    "variant": "Full (With TTL)",
+    "num_features": 39,
+    "pr_auc": 0.9708,
+    "precision": 0.8474,
+    "recall": 0.9988,
+    "f1": 0.9169,
+    "fpr": 0.00934,
+    "fp_count": 1534,
+    "fn_count": 10,
+    "zeroday_backdoor_caught": 717,
+    "zeroday_backdoor_total": 717,
+    "zeroday_backdoor_recall": 1.0
+  },
+  "without_ttl": {
+    "variant": "TTL-Ablated (No TTL)",
+    "num_features": 36,
+    "pr_auc": 0.9689,
+    "precision": 0.8422,
+    "recall": 0.9991,
+    "f1": 0.9139,
+    "fpr": 0.009723,
+    "fp_count": 1597,
+    "fn_count": 8,
+    "zeroday_backdoor_caught": 715,
+    "zeroday_backdoor_total": 717,
+    "zeroday_backdoor_recall": 0.9972
+  }
+}
