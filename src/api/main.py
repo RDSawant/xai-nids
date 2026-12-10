@@ -18,7 +18,7 @@ feature_cols = artifact["features"]
 FEATURE_TRANSLATIONS = {
     "MIN_TTL": ("Unusual packet Time-To-Live (TTL), suggesting spoofed packets or non-standard OS/tooling", "Defense Evasion (TA0005)"),
     "MAX_TTL": ("Abnormal maximum TTL hop count across flow packets", "Defense Evasion (TA0005)"),
-    "L4_DST_PORT": ("Targeted destination port associated with high-risk or administrative services", "Initial Access / Lateral Movement (TA0001)"),
+    "L4_DST_PORT": ("Targeted destination port associated with high-risk or administrative services", "Initial Access (TA0001) / Lateral Movement (TA0008)"),
     "IN_BYTES": ("Suspicious inbound byte volume sent toward the target host", "Exfiltration / C2 (TA0011)"),
     "OUT_BYTES": ("Unusual outbound response byte volume from the host", "Exfiltration (TA0010)"),
     "IN_PKTS": ("High or bursty inbound packet count", "Impact / DoS (TA0040)"),
@@ -70,3 +70,4 @@ def predict_flow(payload: FlowPayload):
         "mitre_tactics": sorted(mitre_tactics),
         "top_drivers": top_drivers,
     }
+

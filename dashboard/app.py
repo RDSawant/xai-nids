@@ -28,7 +28,7 @@ train_ref, test_known, test_zeroday = load_datasets()
 FEATURE_TRANSLATIONS = {
     "MIN_TTL": ("Unusual packet Time-To-Live (TTL), suggesting spoofed packets or non-standard OS/tooling", "Defense Evasion (TA0005)"),
     "MAX_TTL": ("Abnormal maximum TTL hop count across flow packets", "Defense Evasion (TA0005)"),
-    "L4_DST_PORT": ("Targeted destination port associated with vulnerable or administrative services", "Initial Access / Lateral Movement (TA0001)"),
+    "L4_DST_PORT": ("Targeted destination port associated with vulnerable or administrative services", "Initial Access (TA0001) / Lateral Movement (TA0008)"),
     "IN_BYTES": ("Suspicious inbound byte volume sent toward the target host", "Exfiltration / Command & Control (TA0011)"),
     "OUT_BYTES": ("Unusual outbound response byte volume from the host", "Exfiltration (TA0010)"),
     "IN_PKTS": ("High or bursty inbound packet count", "Impact / DoS (TA0040)"),
@@ -147,3 +147,4 @@ with tab2:
             "Drift Status": "⚠️ Drift Detected" if p_val < 0.01 else "✅ Stable"
         })
     st.dataframe(pd.DataFrame(drift_rows), width='stretch')
+

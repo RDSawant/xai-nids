@@ -16,7 +16,7 @@ test_zeroday_df = pd.read_parquet("data/processed/test_zeroday.parquet")
 FEATURE_TRANSLATIONS = {
     "MIN_TTL": ("Unusual packet Time-To-Live (TTL), suggesting spoofed packets or non-standard OS/tooling", "Defense Evasion (TA0005)"),
     "MAX_TTL": ("Abnormal maximum TTL hop count across flow packets", "Defense Evasion (TA0005)"),
-    "L4_DST_PORT": ("Targeted destination port associated with vulnerable or administrative services", "Initial Access / Lateral Movement (TA0001)"),
+    "L4_DST_PORT": ("Targeted destination port associated with vulnerable or administrative services", "Initial Access (TA0001) / Lateral Movement (TA0008)"),
     "IN_BYTES": ("Suspicious inbound byte volume sent toward the target host", "Exfiltration / Command & Control (TA0011)"),
     "OUT_BYTES": ("Unusual outbound response byte volume from the host", "Exfiltration (TA0010)"),
     "IN_PKTS": ("High or bursty inbound packet count", "Impact / DoS (TA0040)"),
@@ -68,7 +68,7 @@ def explain_flows(df_sample: pd.DataFrame) -> list[dict]:
 
         explanations.append({
             "actual_type": df_sample.iloc[i]["Attack"],
-            "risk_score": round(float(probs[i]) * 100, 2),
+            "score": round(float(probs[i]), 4),
             "mitre_tactics": sorted(mitre_tactics),
             "reasons": reasons,
         })
@@ -85,9 +85,11 @@ print("=== XAI-NIDS: EXPLAINABLE SOC ALERT FEED ===\n")
 for idx, alert in enumerate(alerts, 1):
     tag = "ZERO-DAY" if alert["actual_type"] == "Backdoor" else "KNOWN ATTACK"
     print(f"Alert #{idx} [{tag} | Ground Truth: {alert['actual_type']}]")
-    print(f"  Risk Score   : {alert['risk_score']}% Malicious")
+    print(f"  Score        : {alert['score']:.4f} (Flagged: MALICIOUS, uncalibrated)")
     print(f"  MITRE Tactics: {', '.join(alert['mitre_tactics'])}")
     print("  Top Drivers  :")
     for r in alert["reasons"]:
         print(f"    - {r}")
     print("-" * 70)
+
+
