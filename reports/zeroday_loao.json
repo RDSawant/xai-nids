@@ -1,0 +1,59 @@
+{
+  "macro_mean_recall": 0.894,
+  "per_family_loao": [
+    {
+      "held_out_family": "Analysis",
+      "unseen_samples": 762,
+      "caught": 750,
+      "zero_day_recall": 0.9843
+    },
+    {
+      "held_out_family": "Backdoor",
+      "unseen_samples": 717,
+      "caught": 717,
+      "zero_day_recall": 1.0
+    },
+    {
+      "held_out_family": "DoS",
+      "unseen_samples": 3848,
+      "caught": 3809,
+      "zero_day_recall": 0.9899
+    },
+    {
+      "held_out_family": "Exploits",
+      "unseen_samples": 23733,
+      "caught": 20308,
+      "zero_day_recall": 0.8557
+    },
+    {
+      "held_out_family": "Fuzzers",
+      "unseen_samples": 7405,
+      "caught": 1657,
+      "zero_day_recall": 0.2238
+    },
+    {
+      "held_out_family": "Generic",
+      "unseen_samples": 4264,
+      "caught": 4239,
+      "zero_day_recall": 0.9941
+    },
+    {
+      "held_out_family": "Reconnaissance",
+      "unseen_samples": 1143,
+      "caught": 1142,
+      "zero_day_recall": 0.9991
+    },
+    {
+      "held_out_family": "Shellcode",
+      "unseen_samples": 1427,
+      "caught": 1426,
+      "zero_day_recall": 0.9993
+    },
+    {
+      "held_out_family": "Worms",
+      "unseen_samples": 69,
+      "caught": 69,
+      "zero_day_recall": 1.0
+    }
+  ]
+}
