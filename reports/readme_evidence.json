@@ -1,0 +1,172 @@
+{
+  "top10_shap_36feat": [
+    {
+      "feature": "MIN_IP_PKT_LEN",
+      "mean_abs_shap": 4.598867893218994
+    },
+    {
+      "feature": "SERVER_TCP_FLAGS",
+      "mean_abs_shap": 3.224663257598877
+    },
+    {
+      "feature": "TCP_WIN_MAX_IN",
+      "mean_abs_shap": 1.4097847938537598
+    },
+    {
+      "feature": "SHORTEST_FLOW_PKT",
+      "mean_abs_shap": 0.6407653093338013
+    },
+    {
+      "feature": "L4_DST_PORT",
+      "mean_abs_shap": 0.35574549436569214
+    },
+    {
+      "feature": "TCP_WIN_MAX_OUT",
+      "mean_abs_shap": 0.32918521761894226
+    },
+    {
+      "feature": "DNS_QUERY_TYPE",
+      "mean_abs_shap": 0.2895407974720001
+    },
+    {
+      "feature": "OUT_BYTES",
+      "mean_abs_shap": 0.2653949558734894
+    },
+    {
+      "feature": "NUM_PKTS_UP_TO_128_BYTES",
+      "mean_abs_shap": 0.21060219407081604
+    },
+    {
+      "feature": "TCP_FLAGS",
+      "mean_abs_shap": 0.16512997448444366
+    }
+  ],
+  "sample_alert_drivers": [
+    {
+      "feature": "MIN_IP_PKT_LEN",
+      "value": 40.0,
+      "shap": 3.5408
+    },
+    {
+      "feature": "DURATION_IN",
+      "value": 31.0,
+      "shap": -0.953
+    },
+    {
+      "feature": "SHORTEST_FLOW_PKT",
+      "value": 40.0,
+      "shap": 0.6143
+    },
+    {
+      "feature": "FLOW_DURATION_MILLISECONDS",
+      "value": 4294936.0,
+      "shap": -0.4487
+    }
+  ],
+  "mitre_output": "None",
+  "ks_drift_sample": [
+    {
+      "feature": "MIN_IP_PKT_LEN",
+      "ks_stat_zeroday": 0.9278,
+      "p_value": 0.0,
+      "drift_detected": true
+    },
+    {
+      "feature": "SERVER_TCP_FLAGS",
+      "ks_stat_zeroday": 0.6923,
+      "p_value": 0.0,
+      "drift_detected": true
+    },
+    {
+      "feature": "TCP_WIN_MAX_IN",
+      "ks_stat_zeroday": 0.5954,
+      "p_value": 8.842593254450638e-243,
+      "drift_detected": true
+    },
+    {
+      "feature": "SHORTEST_FLOW_PKT",
+      "ks_stat_zeroday": 0.5956,
+      "p_value": 5.253544477919191e-243,
+      "drift_detected": true
+    },
+    {
+      "feature": "L4_DST_PORT",
+      "ks_stat_zeroday": 0.6968,
+      "p_value": 0.0,
+      "drift_detected": true
+    },
+    {
+      "feature": "TCP_WIN_MAX_OUT",
+      "ks_stat_zeroday": 0.461,
+      "p_value": 9.719891154182276e-140,
+      "drift_detected": true
+    }
+  ],
+  "loao_36feat_macro": 0.8838,
+  "loao_36feat_pooled": 0.7904,
+  "loao_36feat_per_family": [
+    {
+      "family": "Analysis",
+      "unseen": 762,
+      "caught": 756,
+      "recall": 0.9921,
+      "fpr": 0.009967
+    },
+    {
+      "family": "Backdoor",
+      "unseen": 717,
+      "caught": 714,
+      "recall": 0.9958,
+      "fpr": 0.009948
+    },
+    {
+      "family": "DoS",
+      "unseen": 3848,
+      "caught": 3792,
+      "recall": 0.9854,
+      "fpr": 0.009796
+    },
+    {
+      "family": "Exploits",
+      "unseen": 23733,
+      "caught": 20682,
+      "recall": 0.8714,
+      "fpr": 0.009802
+    },
+    {
+      "family": "Fuzzers",
+      "unseen": 7405,
+      "caught": 1599,
+      "recall": 0.2159,
+      "fpr": 0.005346
+    },
+    {
+      "family": "Generic",
+      "unseen": 4264,
+      "caught": 4238,
+      "recall": 0.9939,
+      "fpr": 0.009845
+    },
+    {
+      "family": "Reconnaissance",
+      "unseen": 1143,
+      "caught": 1142,
+      "recall": 0.9991,
+      "fpr": 0.009888
+    },
+    {
+      "family": "Shellcode",
+      "unseen": 1427,
+      "caught": 1285,
+      "recall": 0.9005,
+      "fpr": 0.009772
+    },
+    {
+      "family": "Worms",
+      "unseen": 69,
+      "caught": 69,
+      "recall": 1.0,
+      "fpr": 0.009991
+    }
+  ]
+}
