@@ -1,59 +1,72 @@
 {
-  "macro_mean_recall": 0.894,
+  "macro_mean_recall": 0.8949,
+  "pooled_flow_weighted_recall": 0.7913,
+  "total_caught": 34318,
+  "total_unseen_flows": 43368,
+  "mean_benign_fpr": 0.008905,
   "per_family_loao": [
     {
       "held_out_family": "Analysis",
       "unseen_samples": 762,
-      "caught": 750,
-      "zero_day_recall": 0.9843
+      "caught": 755,
+      "zero_day_recall": 0.9908,
+      "benign_fpr": 0.009419
     },
     {
       "held_out_family": "Backdoor",
       "unseen_samples": 717,
       "caught": 717,
-      "zero_day_recall": 1.0
+      "zero_day_recall": 1.0,
+      "benign_fpr": 0.009461
     },
     {
       "held_out_family": "DoS",
       "unseen_samples": 3848,
-      "caught": 3809,
-      "zero_day_recall": 0.9899
+      "caught": 3808,
+      "zero_day_recall": 0.9896,
+      "benign_fpr": 0.009401
     },
     {
       "held_out_family": "Exploits",
       "unseen_samples": 23733,
-      "caught": 20308,
-      "zero_day_recall": 0.8557
+      "caught": 20582,
+      "zero_day_recall": 0.8672,
+      "benign_fpr": 0.009273
     },
     {
       "held_out_family": "Fuzzers",
       "unseen_samples": 7405,
-      "caught": 1657,
-      "zero_day_recall": 0.2238
+      "caught": 1579,
+      "zero_day_recall": 0.2132,
+      "benign_fpr": 0.004895
     },
     {
       "held_out_family": "Generic",
       "unseen_samples": 4264,
       "caught": 4239,
-      "zero_day_recall": 0.9941
+      "zero_day_recall": 0.9941,
+      "benign_fpr": 0.009425
     },
     {
       "held_out_family": "Reconnaissance",
       "unseen_samples": 1143,
       "caught": 1142,
-      "zero_day_recall": 0.9991
+      "zero_day_recall": 0.9991,
+      "benign_fpr": 0.009425
     },
     {
       "held_out_family": "Shellcode",
       "unseen_samples": 1427,
-      "caught": 1426,
-      "zero_day_recall": 0.9993
+      "caught": 1427,
+      "zero_day_recall": 1.0,
+      "benign_fpr": 0.009437
     },
     {
       "held_out_family": "Worms",
       "unseen_samples": 69,
       "caught": 69,
-      "zero_day_recall": 1.0
+      "zero_day_recall": 1.0,
+      "benign_fpr": 0.009413
     }
   ]
 }
