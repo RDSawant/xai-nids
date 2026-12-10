@@ -1,0 +1,119 @@
+{
+  "validation_optimal_threshold": 0.9415,
+  "threshold_sweep_test": [
+    {
+      "threshold": 0.3,
+      "precision": 0.8433,
+      "recall": 0.9996,
+      "f1": 0.9148,
+      "fpr": 0.00965,
+      "false_positives": 1585,
+      "false_negatives": 3
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.8474,
+      "recall": 0.9988,
+      "f1": 0.9169,
+      "fpr": 0.00934,
+      "false_positives": 1534,
+      "false_negatives": 10
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.8519,
+      "recall": 0.9962,
+      "f1": 0.9185,
+      "fpr": 0.008993,
+      "false_positives": 1477,
+      "false_negatives": 32
+    },
+    {
+      "threshold": 0.85,
+      "precision": 0.8636,
+      "recall": 0.9889,
+      "f1": 0.922,
+      "fpr": 0.00811,
+      "false_positives": 1332,
+      "false_negatives": 95
+    },
+    {
+      "threshold": 0.9415,
+      "precision": 0.9138,
+      "recall": 0.9525,
+      "f1": 0.9328,
+      "fpr": 0.004664,
+      "false_positives": 766,
+      "false_negatives": 405
+    }
+  ],
+  "multiclass_per_family": {
+    "Analysis": {
+      "precision": 0.023809523809523808,
+      "recall": 0.02631578947368421,
+      "f1-score": 0.025,
+      "support": 152.0
+    },
+    "Benign": {
+      "precision": 0.9960066717800747,
+      "recall": 0.9961764670068068,
+      "f1-score": 0.9960915621575551,
+      "support": 164246.0
+    },
+    "DoS": {
+      "precision": 0.638961038961039,
+      "recall": 0.3194805194805195,
+      "f1-score": 0.42597402597402595,
+      "support": 770.0
+    },
+    "Exploits": {
+      "precision": 0.8519170579029735,
+      "recall": 0.9176148335440371,
+      "f1-score": 0.8835463582876851,
+      "support": 4746.0
+    },
+    "Fuzzers": {
+      "precision": 0.7223288547664747,
+      "recall": 0.762322754895341,
+      "f1-score": 0.7417871222076216,
+      "support": 1481.0
+    },
+    "Generic": {
+      "precision": 0.8764783180026281,
+      "recall": 0.7819460726846424,
+      "f1-score": 0.8265179677819083,
+      "support": 853.0
+    },
+    "Reconnaissance": {
+      "precision": 0.1917808219178082,
+      "recall": 0.18340611353711792,
+      "f1-score": 0.1875,
+      "support": 229.0
+    },
+    "Shellcode": {
+      "precision": 0.9473684210526315,
+      "recall": 0.9473684210526315,
+      "f1-score": 0.9473684210526315,
+      "support": 285.0
+    },
+    "Worms": {
+      "precision": 0.7777777777777778,
+      "recall": 0.5,
+      "f1-score": 0.6086956521739131,
+      "support": 14.0
+    },
+    "accuracy": 0.9858892438764644,
+    "macro avg": {
+      "precision": 0.6696031651078812,
+      "recall": 0.6038478857416423,
+      "f1-score": 0.6269423455150378,
+      "support": 172776.0
+    },
+    "weighted avg": {
+      "precision": 0.985502274354599,
+      "recall": 0.9858892438764644,
+      "f1-score": 0.9854044052889349,
+      "support": 172776.0
+    }
+  }
+}
