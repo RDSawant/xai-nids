@@ -6,16 +6,16 @@ An end-to-end, **leakage-controlled** **Network Intrusion Detection System (NIDS
 
 ## Reproducibility & Experimental Setup
 
-* **Dataset:** [NF-UNSW-NB15-v2](https://staff.itee.uq.edu.au/marius/NIDS_datasets/) (`NF-UNSW-NB15-V2.parquet`, NetFlow v9 feature set derived from the UNSW-NB15 cyber-range dataset).
-* **Leakage Controls & Preprocessing (`src/data/prepare_data.py`):**
-  * Dropped topology identifiers (`IPV4_SRC_ADDR`, `IPV4_DST_ADDR`, `L4_SRC_PORT`) and `DNS_QUERY_ID`.
-  * Removed `NaN`/`Inf` rows and deduplicated **1.12M+ exact duplicate rows** prior to splitting so identical flows never appear across train and test sets *(see Limitations for near-duplicate and temporal split caveats)*.
-* **Train / Validation / Test Splits:**
-  * Stratified **80% / 20%** split (`random_state=42`) on known traffic (`691,104` training flows; `172,776` known test flows), with `Backdoor` (`717` flows) held out for primary zero-day testing (`19.25:1` benign-to-attack ratio in training).
-  * A dedicated **20% validation split** carved strictly from `train.parquet` (`random_state=42`) was used for threshold sensitivity analysis, leaving `test_known.parquet` completely untouched during selection.
-* **Model & Hyperparameters (`src/models/train_and_eval.py`):**
-  * `XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.1, subsample=0.8, colsample_bytree=0.8, scale_pos_weight=19.25, tree_method="hist", random_state=42)` (all hyperparameters fixed *a priori* without test-set tuning).
-  * Operational decision score threshold: `0.50` *(uncalibrated score threshold; see Section 4)*.
+- **Dataset:** [NF-UNSW-NB15-v2](https://staff.itee.uq.edu.au/marius/NIDS_datasets/) (`NF-UNSW-NB15-V2.parquet`, NetFlow v9 feature set derived from the UNSW-NB15 cyber-range dataset).
+- **Leakage Controls & Preprocessing (`src/data/prepare_data.py`):**
+  - Dropped topology identifiers (`IPV4_SRC_ADDR`, `IPV4_DST_ADDR`, `L4_SRC_PORT`) and `DNS_QUERY_ID`.
+  - Removed `NaN`/`Inf` rows and deduplicated **1.12M+ exact duplicate rows** prior to splitting so identical flows never appear across train and test sets *(see Limitations for near-duplicate and temporal split caveats)*.
+- **Train / Validation / Test Splits:**
+  - Stratified **80% / 20%** split (`random_state=42`) on known traffic (`691,104` training flows; `172,776` known test flows), with `Backdoor` (`717` flows) held out for primary zero-day testing (`19.25:1` benign-to-attack ratio in training).
+  - A dedicated **20% validation split** carved strictly from `train.parquet` (`random_state=42`) was used for threshold sensitivity analysis, leaving `test_known.parquet` completely untouched during selection.
+- **Model & Hyperparameters (`src/models/train_and_eval.py`):**
+  - `XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.1, subsample=0.8, colsample_bytree=0.8, scale_pos_weight=19.25, tree_method="hist", random_state=42)` (all hyperparameters fixed *a priori* without test-set tuning).
+  - Operational decision score threshold: `0.50` *(uncalibrated score threshold; see Section 4)*.
 
 ---
 
@@ -93,7 +93,7 @@ To test cross-family generalization without cherry-picking a single held-out cla
 | **Macro Mean (Equal weight per family)** | — | — | **89.49%** | **0.89%** |
 | **Pooled Micro Recall (Flow-weighted)** | **43,368** | **34,318** | **79.13%** | **0.89%** |
 
-*Note on aggregation:* Because rare families like `Worms` (`69` flows) carry equal weight to high-volume families like `Exploits` (`23,733` flows) in the **89.49% macro mean**, flow-weighted **pooled recall is 79.13%** (`34,318 / 43,368`). Every held-out run maintains `<1%` Benign FPR (`0.49%–0.95%`). Unseen `Fuzzers` (`21.32%`) and `Exploits` (`86.72%`) degrade because malformed application-layer probes closely resemble benign edge-case sessions at the NetFlow metadata level when no fuzzing examples appear in training.
+*Note on aggregation & fold sensitivity:* Because rare families like `Worms` (`69` flows) carry equal weight to high-volume families like `Exploits` (`23,733` flows) in the **89.49% macro mean**, flow-weighted **pooled recall is 79.13%** (`34,318 / 43,368`). Every held-out run maintains `<1%` Benign FPR (`0.49%–0.95%`). Zero-day folds train on the 80% benign split so held-out FPR is measured on unseen benign flows; this slightly changes `scale_pos_weight` per fold, and `Exploits`/`Fuzzers` recall is sensitive to it. Across 3 random seeds (`42, 123, 2024`; `reports/zeroday_stability.json`), unseen `Exploits` recall ranges from **85.83% to 86.72%** and `Fuzzers` recall ranges from **21.32% to 22.69%**, confirming that malformed application-layer probes overlap closely with benign edge-case sessions at the NetFlow metadata level when no fuzzing examples appear in training.
 
 ---
 
@@ -106,7 +106,7 @@ Because training uses `scale_pos_weight=19.25` to counter class imbalance, outpu
 Threshold selection was evaluated on a **strict 20% validation split carved out of `train.parquet`** (`random_state=42`), where the F1-maximizing threshold is **`0.9415`** (`Val F1 = 0.9416`). Evaluating operating points on `test_known.parquet` shows the trade-off between missed attacks (`FN`) and analyst alert noise (`FP`):
 
 | Score Threshold | Precision | Recall | Attack F1 | FPR | False Alarms (`FP`) | Missed Attacks (`FN`) | Operating Profile |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **`0.3000`** | 0.8433 | 0.9996 | 0.9148 | 0.97% | 1,585 | 3 | Maximum sensitivity (near-zero misses) |
 | **`0.5000`** *(Default)* | 0.8474 | 0.9988 | 0.9169 | 0.93% | 1,534 | 10 | **High-recall SOC triage** (~1 in 6.5 alerts is FP) |
 | **`0.7000`** | 0.8519 | 0.9962 | 0.9185 | 0.90% | 1,477 | 32 | Balanced high-recall operating point |
@@ -138,10 +138,10 @@ Fine-grained 10-class separation degrades on low-volume reconnaissance/analysis 
 
 ## Limitations & Real-World Caveats
 
-* **Leakage-Controlled vs. Strict Temporal Splits:** While exact duplicates (`1.12M+` rows) and IP/source-port identifiers were removed before splitting, stratified random splitting does not account for near-duplicate flow bursts or chronological ordering; temporal/host-grouped splitting is the next validation step for production deployment.
-* **Uncalibrated Probabilities:** `scale_pos_weight=19.25` shifts raw predicted scores upward; post-hoc calibration (Platt/isotonic) is required before treating model outputs as calibrated probabilities.
-* **Synthetic & Dated Benchmark Data:** UNSW-NB15 was generated in a 2015 IXIA PerfectStorm cyber-range testbed, which differs from modern enterprise TLS 1.3/QUIC traffic mixes.
-* **Throughput Constraints:** Python-based Scapy `.pcap` parsing is intended for offline/triage captures; high-throughput line-rate deployment requires C/C++ flow exporters such as Zeek or Suricata.
+- **Leakage-Controlled vs. Strict Temporal Splits:** While exact duplicates (`1.12M+` rows) and IP/source-port identifiers were removed before splitting, stratified random splitting does not account for near-duplicate flow bursts or chronological ordering; temporal/host-grouped splitting is the next validation step for production deployment.
+- **Uncalibrated Probabilities:** `scale_pos_weight=19.25` shifts raw predicted scores upward; post-hoc calibration (Platt/isotonic) is required before treating model outputs as calibrated probabilities.
+- **Synthetic & Dated Benchmark Data:** UNSW-NB15 was generated in a 2015 IXIA PerfectStorm cyber-range testbed, which differs from modern enterprise TLS 1.3/QUIC traffic mixes.
+- **Throughput Constraints:** Python-based Scapy `.pcap` parsing is intended for offline/triage captures; high-throughput line-rate deployment requires C/C++ flow exporters such as Zeek or Suricata.
 
 ---
 
@@ -153,6 +153,7 @@ python src/data/prepare_data.py
 python src/models/train_and_eval.py
 python src/models/ablate_ttl.py
 python src/models/eval_zeroday.py
+python src/models/eval_zeroday_stability.py
 python src/models/eval_thresholds_and_multiclass.py
 pytest -v
 streamlit run dashboard/app.py
