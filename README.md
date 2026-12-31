@@ -15,7 +15,7 @@ An end-to-end, **leakage-controlled** **Network Intrusion Detection System (NIDS
   - For threshold selection (`src/models/eval_thresholds_and_multiclass.py`), `train.parquet` was split **80% / 20%** (`sub_train_df` / `val_df`, `random_state=42`, stratified by attack family), a separate XGBoost model was trained strictly on `sub_train_df`, and the F1-maximizing threshold (`0.9532`) was selected on the unseen `val_df` partition—leaving `test_known.parquet` completely untouched.
 - **Model & Serving Artifacts (`src/models/train_and_eval.py`):**
   - `XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.1, subsample=0.8, colsample_bytree=0.8, scale_pos_weight=17.04, tree_method="hist", random_state=42)` (all hyperparameters fixed *a priori* without test-set tuning).
-  - **Served Model:** Both the **FastAPI inference service (`src/api/main.py`)** and the **Streamlit SOC Console (`dashboard/app.py`)** load and serve the primary **39-feature model** (`models/xgb_nids.json`) at operational decision score threshold `0.50` *(uncalibrated score threshold; see Section 4)*.
+  - **Served Model:** Both the **FastAPI inference service (`src/api/main.py`)** and the **Streamlit SOC Console (`dashboard/app.py`)** load and serve the primary **39-feature model** (`models/xgb_nids.joblib`) at operational decision score threshold `0.50` *(uncalibrated score threshold; see Section 4)*.
 
 ---
 
@@ -66,12 +66,12 @@ To quantify how much performance depended on TTL artifacts versus genuine behavi
 | :--- | :---: | :---: | :---: |
 | **PR-AUC** | 0.9688 | 0.9664 | `-0.0024` |
 | **Attack Precision** | 0.8435 | 0.8377 | `-0.0058` |
-| **Attack Recall** | 0.9988 | 0.9991 | `+0.0003` |
+| **Attack Recall** | 0.9988 | 0.9995 | `+0.0007` |
 | **Attack F1-Score** | 0.9146 | 0.9115 | `-0.0031` |
 | **False Positive Rate** | 1.09% | 1.14% | `+0.05%` |
 | **Zero-Day Backdoor Recall**\* | 99.86% | 99.86% | `+0.00%` |
 
-*\*Note: Section 2 (`ablate_ttl.py`) trains on all `train.parquet` benign flows (`100%` of known training benigns), whereas the LOAO benchmark in Section 3 (`eval_zeroday.py`) trains on the 80% benign subset so held-out FPR can be evaluated on unseen benign flows (`99.58%` Backdoor recall).*
+*\*Note: Section 2 (`ablate_ttl.py`) trains on all `train.parquet` benign flows (`100%` of known training benigns), whereas the LOAO benchmark in Section 3 (`eval_zeroday.py`) trains on the 80% benign subset so held-out FPR can be evaluated on unseen benign flows (`99.86%` Backdoor recall).*
 
 Removing TTL features causes only a `-0.0031` F1 shift. Computing global mean `|TreeSHAP|` attributions across `10,000` test flows on the 36-feature ablated model (`reports/shap_summary.png`) confirms that packet-size bounds, TCP control flags, window sizes, and byte volumes drive detection:
 
@@ -79,16 +79,16 @@ Removing TTL features causes only a `-0.0031` F1 shift. Computing global mean `|
 
 | Rank | Feature | Mean `\|TreeSHAP\|` (Log-Odds) | Behavioral Signal |
 | :---: | :--- | :---: | :--- |
-| 1 | `MIN_IP_PKT_LEN` | `4.5989` | Minimum IP packet length in flow |
-| 2 | `SERVER_TCP_FLAGS` | `3.2247` | Cumulative server-side TCP flag bitmask |
-| 3 | `TCP_WIN_MAX_IN` | `1.4098` | Maximum inbound TCP receive window |
-| 4 | `SHORTEST_FLOW_PKT` | `0.6408` | Shortest observed packet payload/frame |
-| 5 | `L4_DST_PORT` | `0.3557` | Destination service port |
-| 6 | `TCP_WIN_MAX_OUT` | `0.3292` | Maximum outbound TCP receive window |
-| 7 | `DNS_QUERY_TYPE` | `0.2895` | DNS record query type |
-| 8 | `OUT_BYTES` | `0.2654` | Outbound response byte volume |
-| 9 | `NUM_PKTS_UP_TO_128_BYTES` | `0.2106` | Small-packet histogram count (`<=128B`) |
-| 10 | `TCP_FLAGS` | `0.1651` | Overall flow TCP flag bitmask |
+| 1 | `MIN_IP_PKT_LEN` | `4.9460` | Minimum IP packet length in flow |
+| 2 | `SERVER_TCP_FLAGS` | `3.8055` | Cumulative server-side TCP flag bitmask |
+| 3 | `TCP_WIN_MAX_IN` | `1.6631` | Maximum inbound TCP receive window |
+| 4 | `SHORTEST_FLOW_PKT` | `0.4463` | Shortest observed packet payload/frame |
+| 5 | `TCP_WIN_MAX_OUT` | `0.4234` | Maximum outbound TCP receive window |
+| 6 | `L4_DST_PORT` | `0.3986` | Destination service port |
+| 7 | `OUT_BYTES` | `0.2035` | Outbound response byte volume |
+| 8 | `SRC_TO_DST_AVG_THROUGHPUT` | `0.1584` | Source-to-destination throughput |
+| 9 | `TCP_FLAGS` | `0.1351` | Overall flow TCP flag bitmask |
+| 10 | `LONGEST_FLOW_PKT` | `0.1189` | Longest observed packet |
 
 ---
 
@@ -98,19 +98,19 @@ To test cross-family generalization without cherry-picking a single held-out cla
 
 | Held-Out Attack Family | Unseen Flows | Recall (39-Feat, With TTL) | Benign FPR (39-Feat) | Recall (36-Feat, No TTL) | Benign FPR (36-Feat) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Backdoor** | 717 | **100.00%** (`717`) | 0.95% | **99.58%** (`714`) | 0.99% |
-| **Shellcode** | 1,427 | **100.00%** (`1,427`) | 0.94% | **90.05%** (`1,285`) | 0.98% |
-| **Worms** | 69 | **100.00%** (`69`) | 0.94% | **100.00%** (`69`) | 1.00% |
-| **Reconnaissance** | 1,143 | **99.91%** (`1,142`) | 0.94% | **99.91%** (`1,142`) | 0.99% |
-| **Generic** | 4,264 | **99.41%** (`4,239`) | 0.94% | **99.39%** (`4,238`) | 0.98% |
-| **Analysis** | 762 | **99.08%** (`755`) | 0.94% | **99.21%** (`756`) | 1.00% |
-| **DoS** | 3,848 | **98.96%** (`3,808`) | 0.94% | **98.54%** (`3,792`) | 0.98% |
-| **Exploits** | 23,733 | **86.72%** (`20,582`) | 0.93% | **87.14%** (`20,682`) | 0.98% |
-| **Fuzzers** | 7,464 | **21.32%** (`1,579`) | 0.49% | **21.59%** (`1,599`) | 0.53% |
-| **Macro Mean (Equal weight per family)** | — | **89.21%** | **0.89%** | **88.38%** | **0.94%** |
-| **Pooled Micro Recall (Flow-weighted)** | **41,251** | **77.62%** (`32,021`) | **1.03%** | **79.04%** (`34,277`) | **0.94%** |
+| **Shellcode** | 1,427 | **100.00%** (`1,427`) | 1.09% | **82.48%** (`1,177`) | 1.12% |
+| **Worms** | 69 | **100.00%** (`69`) | 1.10% | **100.00%** (`69`) | 1.14% |
+| **Reconnaissance** | 1,121 | **99.91%** (`1,120`) | 1.09% | **99.91%** (`1,120`) | 1.13% |
+| **Backdoor** | 717 | **99.86%** (`716`) | 1.09% | **99.86%** (`716`) | 1.14% |
+| **Generic** | 2,372 | **99.03%** (`2,349`) | 1.09% | **98.99%** (`2,348`) | 1.14% |
+| **DoS** | 3,813 | **98.51%** (`3,756`) | 1.10% | **98.16%** (`3,743`) | 1.14% |
+| **Analysis** | 762 | **98.16%** (`748`) | 1.08% | **98.43%** (`750`) | 1.13% |
+| **Exploits** | 23,565 | **85.92%** (`20,247`) | 1.09% | **87.51%** (`20,622`) | 1.13% |
+| **Fuzzers** | 7,405 | **21.46%** (`1,589`) | 0.55% | **21.47%** (`1,590`) | 0.60% |
+| **Macro Mean (Equal weight per family)** | — | **89.21%** | **1.03%** | **87.42%** | **1.07%** |
+| **Pooled Micro Recall (Flow-weighted)** | **41,251** | **77.62%** (`32,021`) | **1.03%** | **77.90%** (`32,135`) | **1.07%** |
 
-*Note on aggregation, TTL effect, & fold sensitivity:* Because rare families like `Worms` (`69` flows) carry equal weight to high-volume families like `Exploits` (`23,565` flows) in the **89.21% macro mean**, flow-weighted **pooled recall is 77.62%** (`32,021 / 41,251`). Removing TTL across all 9 LOAO folds keeps pooled zero-day recall virtually unchanged (`77.62% -> 77.90%`), though unseen `Shellcode` recall drops from `100.00%` to `82.48%`. Zero-day folds train on the 80% benign split so held-out FPR is measured on unseen benign flows (`0.49%–0.95%`); this slightly changes `scale_pos_weight` per fold, and `Exploits`/`Fuzzers` recall is sensitive to it. Across 3 random seeds (`42, 123, 2024`; `reports/zeroday_stability.json`), unseen `Exploits` recall ranges from **85.92% to 86.51%** and `Fuzzers` recall ranges from **20.63% to 21.46%**, consistent with the hypothesis that malformed application-layer probes overlap closely with benign edge-case sessions at the NetFlow metadata level when no fuzzing examples appear in training.
+*Note on aggregation, TTL effect, & fold sensitivity:* Because rare families like `Worms` (`69` flows) carry equal weight to high-volume families like `Exploits` (`23,565` flows) in the **89.21% macro mean**, flow-weighted **pooled recall is 77.62%** (`32,021 / 41,251`). Removing TTL across all 9 LOAO folds keeps pooled zero-day recall virtually unchanged (`77.62% -> 77.90%`), though unseen `Shellcode` recall drops from `100.00%` to `82.48%`. Zero-day folds train on the 80% benign split so held-out FPR is measured on unseen benign flows (`0.55%–1.10%`); this slightly changes `scale_pos_weight` per fold, and `Exploits`/`Fuzzers` recall is sensitive to it. Across 3 random seeds (`42, 123, 2024`; `reports/zeroday_stability.json`), unseen `Exploits` recall ranges from **85.92% to 86.51%** and `Fuzzers` recall ranges from **20.63% to 21.46%**, consistent with the hypothesis that malformed application-layer probes overlap closely with benign edge-case sessions at the NetFlow metadata level when no fuzzing examples appear in training.
 
 ---
 
@@ -128,7 +128,7 @@ Threshold selection was evaluated by training on the **80% `sub_train_df` partit
 | **`0.5000`** *(Default)* | 0.8435 | 0.9988 | 0.9146 | 1.09% | 1,502 | 10 | **High-recall SOC triage** (~1 in 6.5 alerts is FP) |
 | **`0.7000`** | 0.8480 | 0.9973 | 0.9166 | 1.05% | 1,449 | 22 | Balanced high-recall operating point |
 | **`0.8500`** | 0.8668 | 0.9863 | 0.9227 | 0.89% | 1,229 | 111 | Reduced alert volume |
-| **`0.9532`** *(Val-Optimal F1)* | 0.9225 | 0.9428 | 0.9325 | 0.47% | 642 | 464 | Cuts false alarms by 50%, misses 464 attacks |
+| **`0.9532`** *(Val-Optimal F1)* | 0.9225 | 0.9428 | 0.9325 | 0.47% | 642 | 464 | Cuts false alarms by 57%, misses 464 attacks |
 
 ---
 
@@ -149,7 +149,7 @@ To measure per-family Precision and F1 directly across the 9 classes present in 
 | **Analysis** | 0.0000 | 0.0000 | **0.0000** | 152 |
 | **Macro Average** | **0.6342** | **0.5746** | **0.5927** | 146,219 |
 
-Fine-grained 9-class separation fails completely on `Analysis` (`F1 = 0.000` ? the model never correctly identifies it) and degrades on `Reconnaissance` (`F1 = 0.211`) due to flow-metadata overlap with `Exploits` and benign edge cases—validating the design choice of **binary intrusion detection + TreeSHAP + MITRE ATT&CK rule mapping**.
+Fine-grained 9-class separation fails completely on `Analysis` (`F1 = 0.000`: the model never correctly identifies it) and degrades on `Reconnaissance` (`F1 = 0.211`) due to flow-metadata overlap with `Exploits` and benign edge cases—validating the design choice of **binary intrusion detection + TreeSHAP + MITRE ATT&CK rule mapping**.
 
 ---
 
@@ -214,7 +214,7 @@ uvicorn src.api.main:app --reload
 
 ## Raw Packet Capture (.pcap) Ingestion
 
-> **Disclaimer:** Offline `.pcap` parsing via Scapy extracts a subset of NetFlow v9 fields and is intended for demonstration/triage only?its verdicts are **not** benchmark-equivalent to the 39-feature `NF-UNSW-NB15-v2` evaluation.
+> **Disclaimer:** Offline `.pcap` parsing via Scapy extracts a subset of NetFlow v9 fields and is intended for demonstration/triage only, so its verdicts are **not** benchmark-equivalent to the 39-feature `NF-UNSW-NB15-v2` evaluation.
 
 ```bash
 python src/ingestion/pcap_parser.py
