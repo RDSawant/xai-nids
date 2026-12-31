@@ -11,7 +11,7 @@ An end-to-end, **leakage-controlled** **Network Intrusion Detection System (NIDS
   - Dropped topology identifiers (`IPV4_SRC_ADDR`, `IPV4_DST_ADDR`, `L4_SRC_PORT`) and `DNS_QUERY_ID`.
   - Removed `NaN`/`Inf` rows and deduplicated **1.12M+ exact duplicate rows** prior to splitting so identical flows never appear across train and test sets *(see Limitations for near-duplicate and temporal split caveats)*.
 - **Train / Validation / Test Splits:**
-  - Stratified **80% / 20%** split (`random_state=42`) on known traffic (`691,104` training flows; `146,219` known test flows), with `Backdoor` (`717` flows) held out for primary zero-day testing (`19.25:1` benign-to-attack ratio in training).
+  - Stratified **80% / 20%** split (`random_state=42`) on known traffic (`584,874` training flows; `146,219` known test flows), with `Backdoor` (`717` flows) held out for primary zero-day testing (`17.04:1` benign-to-attack ratio in training).
   - For threshold selection (`src/models/eval_thresholds_and_multiclass.py`), `train.parquet` was split **80% / 20%** (`sub_train_df` / `val_df`, `random_state=42`, stratified by attack family), a separate XGBoost model was trained strictly on `sub_train_df`, and the F1-maximizing threshold (`0.9532`) was selected on the unseen `val_df` partition—leaving `test_known.parquet` completely untouched.
 - **Model & Serving Artifacts (`src/models/train_and_eval.py`):**
   - `XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.1, subsample=0.8, colsample_bytree=0.8, scale_pos_weight=19.25, tree_method="hist", random_state=42)` (all hyperparameters fixed *a priori* without test-set tuning).
@@ -46,10 +46,10 @@ Because the primary detector performs binary classification (`Benign` vs. `Attac
 | :--- | :---: | :---: | :--- | :---: |
 | **Benign** | 138,112 | 1,502 | True Negative Rate | **98.91%** |
 | **Analysis** | 152 | 152 | Recall (Caught) | **100.00%** |
-| **DoS** | 770 | 770 | Recall (Caught) | **100.00%** |
+| **DoS** | 763 | 762 | Recall (Caught) | **99.87%** |
 | **Exploits** | 4,746 | 4,745 | Recall (Caught) | **99.98%** |
 | **Fuzzers** | 1,481 | 1,472 | Recall (Caught) | **99.39%** |
-| **Generic** | 853 | 853 | Recall (Caught) | **100.00%** |
+| **Generic** | 475 | 475 | Recall (Caught) | **100.00%** |
 | **Reconnaissance** | 229 | 229 | Recall (Caught) | **100.00%** |
 | **Shellcode** | 285 | 285 | Recall (Caught) | **100.00%** |
 | **Worms** | 14 | 14 | Recall (Caught) | **100.00%** |
@@ -108,7 +108,7 @@ To test cross-family generalization without cherry-picking a single held-out cla
 | **Exploits** | 23,733 | **86.72%** (`20,582`) | 0.93% | **87.14%** (`20,682`) | 0.98% |
 | **Fuzzers** | 7,464 | **21.32%** (`1,579`) | 0.49% | **21.59%** (`1,599`) | 0.53% |
 | **Macro Mean (Equal weight per family)** | — | **89.21%** | **0.89%** | **88.38%** | **0.94%** |
-| **Pooled Micro Recall (Flow-weighted)** | **43,368** | **77.62%** (`34,318`) | **0.89%** | **79.04%** (`34,277`) | **0.94%** |
+| **Pooled Micro Recall (Flow-weighted)** | **41,251** | **77.62%** (`32,021`) | **1.03%** | **79.04%** (`34,277`) | **0.94%** |
 
 *Note on aggregation, TTL effect, & fold sensitivity:* Because rare families like `Worms` (`69` flows) carry equal weight to high-volume families like `Exploits` (`23,733` flows) in the **89.21% macro mean**, flow-weighted **pooled recall is 77.62%** (`32,021 / 41,251`). Removing TTL across all 9 LOAO folds keeps pooled zero-day recall virtually unchanged (`77.62% -> 79.04%`), though unseen `Shellcode` recall drops from `100.00%` to `90.05%`. Zero-day folds train on the 80% benign split so held-out FPR is measured on unseen benign flows (`0.49%–0.95%`); this slightly changes `scale_pos_weight` per fold, and `Exploits`/`Fuzzers` recall is sensitive to it. Across 3 random seeds (`42, 123, 2024`; `reports/zeroday_stability.json`), unseen `Exploits` recall ranges from **85.92% to 86.51%** and `Fuzzers` recall ranges from **20.63% to 21.46%**, consistent with the hypothesis that malformed application-layer probes overlap closely with benign edge-case sessions at the NetFlow metadata level when no fuzzing examples appear in training.
 
@@ -141,12 +141,12 @@ To measure per-family Precision and F1 directly across the 9 classes present in 
 | **Benign** | 0.9960 | 0.9973 | **0.9961** | 138,112 |
 | **Shellcode** | 0.9474 | 0.9474 | **0.9474** | 285 |
 | **Exploits** | 0.8480 | 0.9176 | **0.8835** | 4,746 |
-| **Generic** | 0.8765 | 0.7819 | **0.8265** | 853 |
+| **Generic** | 0.7635 | 0.5368 | **0.6304** | 475 |
 | **Fuzzers** | 0.7223 | 0.7623 | **0.7418** | 1,481 |
 | **Worms** | 0.7778 | 0.5000 | **0.6087** | 14 |
-| **DoS** | 0.6390 | 0.3195 | **0.4260** | 770 |
+| **DoS** | 0.6879 | 0.2975 | **0.4154** | 763 |
 | **Reconnaissance** | 0.1918 | 0.1834 | **0.1875** | 229 |
-| **Analysis** | 0.0238 | 0.0263 | **0.0250** | 152 |
+| **Analysis** | 0.0000 | 0.0000 | **0.0000** | 152 |
 | **Macro Average** | **0.6342** | **0.5746** | **0.5927** | 146,219 |
 
 Fine-grained 9-class separation degrades on low-volume reconnaissance/analysis flows (`F1 = 0.025–0.188`) due to flow-metadata overlap with `Exploits` and benign edge cases—validating the design choice of **binary intrusion detection + TreeSHAP + MITRE ATT&CK rule mapping**.

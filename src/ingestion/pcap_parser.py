@@ -1,4 +1,4 @@
-﻿from collections import defaultdict
+from collections import defaultdict
 from pathlib import Path
 import joblib
 import numpy as np
