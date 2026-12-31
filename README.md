@@ -149,7 +149,7 @@ To measure per-family Precision and F1 directly across the 9 classes present in 
 | **Analysis** | 0.0000 | 0.0000 | **0.0000** | 152 |
 | **Macro Average** | **0.6342** | **0.5746** | **0.5927** | 146,219 |
 
-Fine-grained 9-class separation degrades on low-volume reconnaissance/analysis flows (`F1 = 0.025–0.188`) due to flow-metadata overlap with `Exploits` and benign edge cases—validating the design choice of **binary intrusion detection + TreeSHAP + MITRE ATT&CK rule mapping**.
+Fine-grained 9-class separation fails completely on `Analysis` (`F1 = 0.000` ? the model never correctly identifies it) and degrades on `Reconnaissance` (`F1 = 0.211`) due to flow-metadata overlap with `Exploits` and benign edge cases—validating the design choice of **binary intrusion detection + TreeSHAP + MITRE ATT&CK rule mapping**.
 
 ---
 
@@ -175,12 +175,12 @@ The drift monitor (`scipy.stats.ks_2samp`, integrated into Tab 2 of `dashboard/a
 
 | Monitored Feature | KS Statistic (`Train` vs. `Zero-Day Backdoor`) | *p*-value | Drift Flagged |
 | :--- | :---: | :---: | :---: |
-| `MIN_IP_PKT_LEN` | `0.9278` | `< 1e-300` | `True` |
-| `L4_DST_PORT` | `0.6968` | `< 1e-300` | `True` |
-| `SERVER_TCP_FLAGS` | `0.6923` | `< 1e-300` | `True` |
-| `SHORTEST_FLOW_PKT` | `0.5956` | `5.25e-243` | `True` |
-| `TCP_WIN_MAX_IN` | `0.5954` | `8.84e-243` | `True` |
-| `TCP_WIN_MAX_OUT` | `0.4610` | `9.72e-140` | `True` |
+| `MIN_IP_PKT_LEN` | `0.9209` | `< 1e-300` | `True` |
+| `SERVER_TCP_FLAGS` | `0.8179` | `< 1e-300` | `True` |
+| `TCP_WIN_MAX_IN` | `0.7032` | `< 1e-300` | `True` |
+| `SHORTEST_FLOW_PKT` | `0.6375` | `3.34e-283` | `True` |
+| `TCP_WIN_MAX_OUT` | `0.5974` | `1.16e-244` | `True` |
+| `L4_DST_PORT` | `0.7349` | `< 1e-300` | `True` |
 
 ---
 
