@@ -14,7 +14,7 @@ An end-to-end, **leakage-controlled** **Network Intrusion Detection System (NIDS
   - Stratified **80% / 20%** split (`random_state=42`) on known traffic (`584,874` training flows; `146,219` known test flows), with `Backdoor` (`717` flows) held out for primary zero-day testing (`17.04:1` benign-to-attack ratio in training).
   - For threshold selection (`src/models/eval_thresholds_and_multiclass.py`), `train.parquet` was split **80% / 20%** (`sub_train_df` / `val_df`, `random_state=42`, stratified by attack family), a separate XGBoost model was trained strictly on `sub_train_df`, and the F1-maximizing threshold (`0.9532`) was selected on the unseen `val_df` partition—leaving `test_known.parquet` completely untouched.
 - **Model & Serving Artifacts (`src/models/train_and_eval.py`):**
-  - `XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.1, subsample=0.8, colsample_bytree=0.8, scale_pos_weight=19.25, tree_method="hist", random_state=42)` (all hyperparameters fixed *a priori* without test-set tuning).
+  - `XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.1, subsample=0.8, colsample_bytree=0.8, scale_pos_weight=17.04, tree_method="hist", random_state=42)` (all hyperparameters fixed *a priori* without test-set tuning).
   - **Served Model:** Both the **FastAPI inference service (`src/api/main.py`)** and the **Streamlit SOC Console (`dashboard/app.py`)** load and serve the primary **39-feature model** (`models/xgb_nids.json`) at operational decision score threshold `0.50` *(uncalibrated score threshold; see Section 4)*.
 
 ---
@@ -25,7 +25,7 @@ An end-to-end, **leakage-controlled** **Network Intrusion Detection System (NIDS
 
 | Evaluation Metric | Result | Operational Interpretation |
 | :--- | :---: | :--- |
-| **PR-AUC** | **0.9688** | Precision-recall area under 19.25:1 class imbalance |
+| **PR-AUC** | **0.9688** | Precision-recall area under 17.04:1 class imbalance |
 | **Attack Precision** | **0.8435** | `8,097` true attacks out of `9,599` alerts (~1 in 6.5 alerts is a false alarm) |
 | **Attack Recall** | **0.9988** | `8,097` caught out of `8,107` actual attack flows (`10` missed) |
 | **Attack F1-Score** | **0.9146** | Harmonic mean of attack precision and recall |
@@ -47,10 +47,10 @@ Because the primary detector performs binary classification (`Benign` vs. `Attac
 | **Benign** | 138,112 | 1,502 | True Negative Rate | **98.91%** |
 | **Analysis** | 152 | 152 | Recall (Caught) | **100.00%** |
 | **DoS** | 763 | 762 | Recall (Caught) | **99.87%** |
-| **Exploits** | 4,746 | 4,745 | Recall (Caught) | **99.98%** |
+| **Exploits** | 4,713 | 4,711 | Recall (Caught) | **99.96%** |
 | **Fuzzers** | 1,481 | 1,472 | Recall (Caught) | **99.39%** |
 | **Generic** | 475 | 475 | Recall (Caught) | **100.00%** |
-| **Reconnaissance** | 229 | 229 | Recall (Caught) | **100.00%** |
+| **Reconnaissance** | 224 | 224 | Recall (Caught) | **100.00%** |
 | **Shellcode** | 285 | 285 | Recall (Caught) | **100.00%** |
 | **Worms** | 14 | 14 | Recall (Caught) | **100.00%** |
 
@@ -68,8 +68,8 @@ To quantify how much performance depended on TTL artifacts versus genuine behavi
 | **Attack Precision** | 0.8435 | 0.8377 | `-0.0058` |
 | **Attack Recall** | 0.9988 | 0.9991 | `+0.0003` |
 | **Attack F1-Score** | 0.9146 | 0.9115 | `-0.0031` |
-| **False Positive Rate** | 0.93% | 1.13% | `+0.04%` |
-| **Zero-Day Backdoor Recall**\* | 100.00% | 99.72% | `-0.28%` |
+| **False Positive Rate** | 1.09% | 1.14% | `+0.05%` |
+| **Zero-Day Backdoor Recall**\* | 99.86% | 99.86% | `+0.00%` |
 
 *\*Note: Section 2 (`ablate_ttl.py`) trains on all `train.parquet` benign flows (`100%` of known training benigns), whereas the LOAO benchmark in Section 3 (`eval_zeroday.py`) trains on the 80% benign subset so held-out FPR can be evaluated on unseen benign flows (`99.58%` Backdoor recall).*
 
@@ -110,7 +110,7 @@ To test cross-family generalization without cherry-picking a single held-out cla
 | **Macro Mean (Equal weight per family)** | — | **89.21%** | **0.89%** | **88.38%** | **0.94%** |
 | **Pooled Micro Recall (Flow-weighted)** | **41,251** | **77.62%** (`32,021`) | **1.03%** | **79.04%** (`34,277`) | **0.94%** |
 
-*Note on aggregation, TTL effect, & fold sensitivity:* Because rare families like `Worms` (`69` flows) carry equal weight to high-volume families like `Exploits` (`23,733` flows) in the **89.21% macro mean**, flow-weighted **pooled recall is 77.62%** (`32,021 / 41,251`). Removing TTL across all 9 LOAO folds keeps pooled zero-day recall virtually unchanged (`77.62% -> 79.04%`), though unseen `Shellcode` recall drops from `100.00%` to `90.05%`. Zero-day folds train on the 80% benign split so held-out FPR is measured on unseen benign flows (`0.49%–0.95%`); this slightly changes `scale_pos_weight` per fold, and `Exploits`/`Fuzzers` recall is sensitive to it. Across 3 random seeds (`42, 123, 2024`; `reports/zeroday_stability.json`), unseen `Exploits` recall ranges from **85.92% to 86.51%** and `Fuzzers` recall ranges from **20.63% to 21.46%**, consistent with the hypothesis that malformed application-layer probes overlap closely with benign edge-case sessions at the NetFlow metadata level when no fuzzing examples appear in training.
+*Note on aggregation, TTL effect, & fold sensitivity:* Because rare families like `Worms` (`69` flows) carry equal weight to high-volume families like `Exploits` (`23,565` flows) in the **89.21% macro mean**, flow-weighted **pooled recall is 77.62%** (`32,021 / 41,251`). Removing TTL across all 9 LOAO folds keeps pooled zero-day recall virtually unchanged (`77.62% -> 77.90%`), though unseen `Shellcode` recall drops from `100.00%` to `82.48%`. Zero-day folds train on the 80% benign split so held-out FPR is measured on unseen benign flows (`0.49%–0.95%`); this slightly changes `scale_pos_weight` per fold, and `Exploits`/`Fuzzers` recall is sensitive to it. Across 3 random seeds (`42, 123, 2024`; `reports/zeroday_stability.json`), unseen `Exploits` recall ranges from **85.92% to 86.51%** and `Fuzzers` recall ranges from **20.63% to 21.46%**, consistent with the hypothesis that malformed application-layer probes overlap closely with benign edge-case sessions at the NetFlow metadata level when no fuzzing examples appear in training.
 
 ---
 
@@ -118,16 +118,16 @@ To test cross-family generalization without cherry-picking a single held-out cla
 
 ![Precision-Recall Curve](reports/pr_curve.png)
 
-Because training uses `scale_pos_weight=19.25` to counter class imbalance, output scores are shifted upward and are **uncalibrated** (a score of `0.50` does *not* represent a 50% posterior probability of attack; post-hoc calibration such as Platt scaling or isotonic regression would be required if calibrated risk probabilities were needed).
+Because training uses `scale_pos_weight=17.04` to counter class imbalance, output scores are shifted upward and are **uncalibrated** (a score of `0.50` does *not* represent a 50% posterior probability of attack; post-hoc calibration such as Platt scaling or isotonic regression would be required if calibrated risk probabilities were needed).
 
 Threshold selection was evaluated by training on the **80% `sub_train_df` partition** of `train.parquet` (`random_state=42`) and selecting the F1-maximizing cutoff on the held-out **20% `val_df` partition**, yielding **`0.9532`** (`Val F1 = 0.9416`). Evaluating operating points on `test_known.parquet` shows the trade-off between missed attacks (`FN`) and analyst alert noise (`FP`):
 
 | Score Threshold | Precision | Recall | Attack F1 | FPR | False Alarms (`FP`) | Missed Attacks (`FN`) | Operating Profile |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **`0.3000`** | 0.8391 | 0.9996 | 0.9124 | 1.13% | 1,554 | 3 | Maximum sensitivity (near-zero misses) |
-| **`0.5000`** *(Default)* | 0.8435 | 0.9988 | 0.9146 | 0.93% | 1,502 | 10 | **High-recall SOC triage** (~1 in 6.5 alerts is FP) |
-| **`0.7000`** | 0.8480 | 0.9973 | 0.9166 | 1.05% | 1,449 | 32 | Balanced high-recall operating point |
-| **`0.8500`** | 0.8668 | 0.9863 | 0.9227 | 0.89% | 1,229 | 95 | Reduced alert volume |
+| **`0.5000`** *(Default)* | 0.8435 | 0.9988 | 0.9146 | 1.09% | 1,502 | 10 | **High-recall SOC triage** (~1 in 6.5 alerts is FP) |
+| **`0.7000`** | 0.8480 | 0.9973 | 0.9166 | 1.05% | 1,449 | 22 | Balanced high-recall operating point |
+| **`0.8500`** | 0.8668 | 0.9863 | 0.9227 | 0.89% | 1,229 | 111 | Reduced alert volume |
 | **`0.9532`** *(Val-Optimal F1)* | 0.9225 | 0.9428 | 0.9325 | 0.47% | 642 | 464 | Cuts false alarms by 50%, misses 464 attacks |
 
 ---
@@ -140,12 +140,12 @@ To measure per-family Precision and F1 directly across the 9 classes present in 
 | :--- | :---: | :---: | :---: | :---: |
 | **Benign** | 0.9960 | 0.9973 | **0.9961** | 138,112 |
 | **Shellcode** | 0.9474 | 0.9474 | **0.9474** | 285 |
-| **Exploits** | 0.8480 | 0.9176 | **0.8835** | 4,746 |
+| **Exploits** | 0.8269 | 0.9262 | **0.8737** | 4,713 |
 | **Generic** | 0.7635 | 0.5368 | **0.6304** | 475 |
 | **Fuzzers** | 0.7223 | 0.7623 | **0.7418** | 1,481 |
 | **Worms** | 0.7778 | 0.5000 | **0.6087** | 14 |
 | **DoS** | 0.6879 | 0.2975 | **0.4154** | 763 |
-| **Reconnaissance** | 0.1918 | 0.1834 | **0.1875** | 229 |
+| **Reconnaissance** | 0.2280 | 0.1964 | **0.2110** | 224 |
 | **Analysis** | 0.0000 | 0.0000 | **0.0000** | 152 |
 | **Macro Average** | **0.6342** | **0.5746** | **0.5927** | 146,219 |
 
@@ -187,7 +187,7 @@ The drift monitor (`scipy.stats.ks_2samp`, integrated into Tab 2 of `dashboard/a
 ## Limitations & Real-World Caveats
 
 - **Leakage-Controlled vs. Strict Temporal Splits:** While exact duplicates (`1.12M+` rows) and IP/source-port identifiers were removed before splitting, stratified random splitting does not account for near-duplicate flow bursts or chronological ordering; temporal/host-grouped splitting is the next validation step for production deployment.
-- **Uncalibrated Probabilities:** `scale_pos_weight=19.25` shifts raw predicted scores upward; post-hoc calibration (Platt/isotonic) is required before treating model outputs as calibrated probabilities.
+- **Uncalibrated Probabilities:** `scale_pos_weight=17.04` shifts raw predicted scores upward; post-hoc calibration (Platt/isotonic) is required before treating model outputs as calibrated probabilities.
 - **Synthetic & Dated Benchmark Data:** UNSW-NB15 was generated in a 2015 IXIA PerfectStorm cyber-range testbed, which differs from modern enterprise TLS 1.3/QUIC traffic mixes.
 - **Throughput Constraints:** Python-based Scapy `.pcap` parsing is intended for offline/triage captures; high-throughput line-rate deployment requires C/C++ flow exporters such as Zeek or Suricata.
 
