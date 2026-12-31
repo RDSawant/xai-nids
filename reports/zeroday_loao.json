@@ -1,72 +1,72 @@
 {
-  "macro_mean_recall": 0.8949,
-  "pooled_flow_weighted_recall": 0.7913,
-  "total_caught": 34318,
-  "total_unseen_flows": 43368,
-  "mean_benign_fpr": 0.008905,
+  "macro_mean_recall": 0.8921,
+  "pooled_flow_weighted_recall": 0.7762,
+  "total_caught": 32021,
+  "total_unseen_flows": 41251,
+  "mean_benign_fpr": 0.010323,
   "per_family_loao": [
     {
       "held_out_family": "Analysis",
       "unseen_samples": 762,
-      "caught": 755,
-      "zero_day_recall": 0.9908,
-      "benign_fpr": 0.009419
+      "caught": 748,
+      "zero_day_recall": 0.9816,
+      "benign_fpr": 0.010788
     },
     {
       "held_out_family": "Backdoor",
       "unseen_samples": 717,
-      "caught": 717,
-      "zero_day_recall": 1.0,
-      "benign_fpr": 0.009461
+      "caught": 716,
+      "zero_day_recall": 0.9986,
+      "benign_fpr": 0.010933
     },
     {
       "held_out_family": "DoS",
-      "unseen_samples": 3848,
-      "caught": 3808,
-      "zero_day_recall": 0.9896,
-      "benign_fpr": 0.009401
+      "unseen_samples": 3813,
+      "caught": 3756,
+      "zero_day_recall": 0.9851,
+      "benign_fpr": 0.011035
     },
     {
       "held_out_family": "Exploits",
-      "unseen_samples": 23733,
-      "caught": 20582,
-      "zero_day_recall": 0.8672,
-      "benign_fpr": 0.009273
+      "unseen_samples": 23565,
+      "caught": 20247,
+      "zero_day_recall": 0.8592,
+      "benign_fpr": 0.010875
     },
     {
       "held_out_family": "Fuzzers",
       "unseen_samples": 7405,
-      "caught": 1579,
-      "zero_day_recall": 0.2132,
-      "benign_fpr": 0.004895
+      "caught": 1589,
+      "zero_day_recall": 0.2146,
+      "benign_fpr": 0.005525
     },
     {
       "held_out_family": "Generic",
-      "unseen_samples": 4264,
-      "caught": 4239,
-      "zero_day_recall": 0.9941,
-      "benign_fpr": 0.009425
+      "unseen_samples": 2372,
+      "caught": 2349,
+      "zero_day_recall": 0.9903,
+      "benign_fpr": 0.010911
     },
     {
       "held_out_family": "Reconnaissance",
-      "unseen_samples": 1143,
-      "caught": 1142,
+      "unseen_samples": 1121,
+      "caught": 1120,
       "zero_day_recall": 0.9991,
-      "benign_fpr": 0.009425
+      "benign_fpr": 0.010919
     },
     {
       "held_out_family": "Shellcode",
       "unseen_samples": 1427,
       "caught": 1427,
       "zero_day_recall": 1.0,
-      "benign_fpr": 0.009437
+      "benign_fpr": 0.010948
     },
     {
       "held_out_family": "Worms",
       "unseen_samples": 69,
       "caught": 69,
       "zero_day_recall": 1.0,
-      "benign_fpr": 0.009413
+      "benign_fpr": 0.010969
     }
   ]
 }

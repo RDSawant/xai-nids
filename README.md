@@ -1,5 +1,4 @@
-﻿@'
-# XAI-NIDS: Explainable AI Network Intrusion Detection System
+﻿# XAI-NIDS: Explainable AI Network Intrusion Detection System
 
 An end-to-end, **leakage-controlled** **Network Intrusion Detection System (NIDS)** combining **XGBoost** classification, **TreeSHAP** explainability, **MITRE ATT&CK** threat mapping, **Kolmogorov-Smirnov drift detection**, a **FastAPI** inference microservice, and a **Streamlit SOC Analyst Console**.
 
@@ -196,6 +195,8 @@ The drift monitor (`scipy.stats.ks_2samp`, integrated into Tab 2 of `dashboard/a
 
 ## Quickstart
 
+> **Fresh-Clone Note:** The full `NF-UNSW-NB15-V2.parquet` dataset is gitignored. Download it to `data/raw/NF-UNSW-NB15-V2.parquet` to rerun training. For out-of-the-box tests, Docker, and dashboard previews, `dashboard/app.py` automatically falls back to tracked sample files in `data/sample/`.
+
 ```bash
 pip install -r requirements.txt
 python src/data/prepare_data.py
@@ -213,7 +214,10 @@ uvicorn src.api.main:app --reload
 
 ## Raw Packet Capture (.pcap) Ingestion
 
+> **Disclaimer:** Offline `.pcap` parsing via Scapy extracts a subset of NetFlow v9 fields and is intended for demonstration/triage only?its verdicts are **not** benchmark-equivalent to the 39-feature `NF-UNSW-NB15-v2` evaluation.
+
 ```bash
 python src/ingestion/pcap_parser.py
 ```
+
 

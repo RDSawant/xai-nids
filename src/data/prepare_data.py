@@ -20,7 +20,7 @@ print("\nBreakdown of Traffic Types (Benign vs Attacks):")
 print(df["Attack"].value_counts())
 
 # Drop topology-specific IPs/ports so the model learns attack behavior rather than memorizing lab IPs
-cols_to_drop = ["IPV4_SRC_ADDR", "IPV4_DST_ADDR", "L4_SRC_PORT"]
+cols_to_drop = ["IPV4_SRC_ADDR", "IPV4_DST_ADDR", "L4_SRC_PORT", "DNS_QUERY_ID"]
 df = df.drop(columns=[c for c in cols_to_drop if c in df.columns])
 
 # Remove broken numbers (infinity or missing values) and exact duplicate rows
@@ -50,3 +50,4 @@ print("\nSUCCESS! Saved 3 clean files in data/processed/:")
 print(f"  1. train.parquet        ({len(train_df):,} rows) -> Used to teach the AI")
 print(f"  2. test_known.parquet   ({len(test_df):,} rows) -> Used to grade the AI on known attacks")
 print(f"  3. test_zeroday.parquet ({len(zeroday_df):,} rows) -> Hidden '{unseen_attack}' attacks for zero-day testing")
+

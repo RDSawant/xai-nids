@@ -1,8 +1,9 @@
-﻿import joblib
+﻿import math
+import joblib
 import numpy as np
 import pandas as pd
 import xgboost as xgb
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(
@@ -37,7 +38,21 @@ def health_check():
 
 @app.post("/predict")
 def predict_flow(payload: FlowPayload):
-    row = {col: float(payload.features.get(col, 0.0)) for col in feature_cols}
+    missing = [col for col in feature_cols if col not in payload.features]
+    if missing:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Missing {len(missing)} required feature(s): {missing}",
+        )
+
+    row = {col: float(payload.features[col]) for col in feature_cols}
+    non_finite = [col for col, val in row.items() if not math.isfinite(val)]
+    if non_finite:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Non-finite value(s) (NaN/Inf) for feature(s): {non_finite}",
+        )
+
     df_row = pd.DataFrame([row])
 
     prob = float(model.predict_proba(df_row)[0, 1])
@@ -70,4 +85,3 @@ def predict_flow(payload: FlowPayload):
         "mitre_tactics": sorted(mitre_tactics),
         "top_drivers": top_drivers,
     }
-

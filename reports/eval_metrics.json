@@ -42,16 +42,16 @@
     "FTP_COMMAND_RET_CODE"
   ],
   "known_test": {
-    "pr_auc": 0.9708,
-    "precision": 0.8474,
+    "pr_auc": 0.9688,
+    "precision": 0.8435,
     "recall": 0.9988,
-    "f1": 0.9169,
-    "fpr": 0.00934,
+    "f1": 0.9146,
+    "fpr": 0.010875,
     "confusion_matrix": {
-      "tn": 162712,
-      "fp": 1534,
+      "tn": 136610,
+      "fp": 1502,
       "fn": 10,
-      "tp": 8520
+      "tp": 8097
     }
   },
   "per_family_known_test": [
@@ -64,43 +64,43 @@
     },
     {
       "attack_family": "Benign",
-      "test_samples": 164246,
-      "flagged_as_attack": 1534,
+      "test_samples": 138112,
+      "flagged_as_attack": 1502,
       "metric": "True Negative Rate",
-      "rate": 0.9907
+      "rate": 0.9891
     },
     {
       "attack_family": "DoS",
-      "test_samples": 770,
-      "flagged_as_attack": 770,
+      "test_samples": 763,
+      "flagged_as_attack": 762,
       "metric": "Recall (Caught)",
-      "rate": 1.0
+      "rate": 0.9987
     },
     {
       "attack_family": "Exploits",
-      "test_samples": 4746,
-      "flagged_as_attack": 4745,
+      "test_samples": 4713,
+      "flagged_as_attack": 4711,
       "metric": "Recall (Caught)",
-      "rate": 0.9998
+      "rate": 0.9996
     },
     {
       "attack_family": "Fuzzers",
       "test_samples": 1481,
-      "flagged_as_attack": 1472,
+      "flagged_as_attack": 1474,
       "metric": "Recall (Caught)",
-      "rate": 0.9939
+      "rate": 0.9953
     },
     {
       "attack_family": "Generic",
-      "test_samples": 853,
-      "flagged_as_attack": 853,
+      "test_samples": 475,
+      "flagged_as_attack": 475,
       "metric": "Recall (Caught)",
       "rate": 1.0
     },
     {
       "attack_family": "Reconnaissance",
-      "test_samples": 229,
-      "flagged_as_attack": 229,
+      "test_samples": 224,
+      "flagged_as_attack": 224,
       "metric": "Recall (Caught)",
       "rate": 1.0
     },
@@ -120,8 +120,8 @@
     }
   ],
   "zeroday_backdoor": {
-    "caught": 717,
+    "caught": 716,
     "total": 717,
-    "recall": 1.0
+    "recall": 0.9986
   }
 }

@@ -1,3 +1,4 @@
+from pathlib import Path
 ﻿import joblib
 import numpy as np
 import pandas as pd
@@ -15,9 +16,14 @@ def load_model():
 
 @st.cache_data
 def load_datasets():
-    train = pd.read_parquet("data/processed/train.parquet").sample(5000, random_state=42)
-    known = pd.read_parquet("data/processed/test_known.parquet")
-    zeroday = pd.read_parquet("data/processed/test_zeroday.parquet")
+    train_path = Path("data/processed/train.parquet") if Path("data/processed/train.parquet").exists() else Path("data/sample/train_sample.parquet")
+    known_path = Path("data/processed/test_known.parquet") if Path("data/processed/test_known.parquet").exists() else Path("data/sample/test_known_sample.parquet")
+    zeroday_path = Path("data/processed/test_zeroday.parquet") if Path("data/processed/test_zeroday.parquet").exists() else Path("data/sample/test_zeroday_sample.parquet")
+
+    train_full = pd.read_parquet(train_path)
+    train = train_full.sample(min(5000, len(train_full)), random_state=42)
+    known = pd.read_parquet(known_path)
+    zeroday = pd.read_parquet(zeroday_path)
     return train, known, zeroday
 
 artifact = load_model()

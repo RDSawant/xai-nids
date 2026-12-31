@@ -7,29 +7,29 @@
   "with_ttl": {
     "variant": "Full (With TTL)",
     "num_features": 39,
-    "pr_auc": 0.9708,
-    "precision": 0.8474,
+    "pr_auc": 0.9688,
+    "precision": 0.8435,
     "recall": 0.9988,
-    "f1": 0.9169,
-    "fpr": 0.00934,
-    "fp_count": 1534,
+    "f1": 0.9146,
+    "fpr": 0.010875,
+    "fp_count": 1502,
     "fn_count": 10,
-    "zeroday_backdoor_caught": 717,
+    "zeroday_backdoor_caught": 716,
     "zeroday_backdoor_total": 717,
-    "zeroday_backdoor_recall": 1.0
+    "zeroday_backdoor_recall": 0.9986
   },
   "without_ttl": {
     "variant": "TTL-Ablated (No TTL)",
     "num_features": 36,
-    "pr_auc": 0.9689,
-    "precision": 0.8422,
-    "recall": 0.9991,
-    "f1": 0.9139,
-    "fpr": 0.009723,
-    "fp_count": 1597,
-    "fn_count": 8,
-    "zeroday_backdoor_caught": 715,
+    "pr_auc": 0.9664,
+    "precision": 0.8377,
+    "recall": 0.9995,
+    "f1": 0.9115,
+    "fpr": 0.011368,
+    "fp_count": 1570,
+    "fn_count": 4,
+    "zeroday_backdoor_caught": 716,
     "zeroday_backdoor_total": 717,
-    "zeroday_backdoor_recall": 0.9972
+    "zeroday_backdoor_recall": 0.9986
   }
 }

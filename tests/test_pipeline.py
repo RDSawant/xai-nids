@@ -25,3 +25,8 @@ def test_zeroday_detection_and_latency():
     assert body["risk_score_pct"] > 90.0
     assert len(body["top_drivers"]) > 0
     assert latency_ms < 50.0
+
+def test_predict_rejects_missing_features():
+    response = client.post("/predict", json={"features": {}})
+    assert response.status_code == 422
+    assert "Missing" in response.json()["detail"]
