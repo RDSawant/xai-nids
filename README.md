@@ -1,4 +1,4 @@
-﻿# XAI-NIDS: Explainable AI Network Intrusion Detection System
+# XAI-NIDS: Explainable AI Network Intrusion Detection System
 
 An end-to-end, **leakage-controlled** **Network Intrusion Detection System (NIDS)** combining **XGBoost** classification, **TreeSHAP** explainability, **MITRE ATT&CK** threat mapping, **Kolmogorov-Smirnov drift detection**, a **FastAPI** inference microservice, and a **Streamlit SOC Analyst Console**.
 

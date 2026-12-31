@@ -1,4 +1,5 @@
-﻿import time
+from pathlib import Path
+import time
 import pandas as pd
 from fastapi.testclient import TestClient
 from src.api.main import app, feature_cols
@@ -12,7 +13,7 @@ def test_health_endpoint():
     assert res.json()["model_features"] == len(feature_cols)
 
 def test_zeroday_detection_and_latency():
-    zeroday_sample = pd.read_parquet("data/processed/test_zeroday.parquet").iloc[0]
+    zeroday_sample = pd.read_parquet(Path("data/processed/test_zeroday.parquet") if Path("data/processed/test_zeroday.parquet").exists() else Path("data/sample/test_zeroday_sample.parquet")).iloc[0]
     payload = {"features": zeroday_sample[feature_cols].to_dict(), "threshold": 0.5}
 
     start = time.perf_counter()
